@@ -1,12 +1,25 @@
+using Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+Console.WriteLine($"Environment: {builder.Environment.EnvironmentName}");
+
+var connectionString = builder.Configuration
+    .GetConnectionString("DefaultConnection");
+
+Console.WriteLine(
+    $"Connection string exists: {!string.IsNullOrEmpty(connectionString)}"
+);
 
 builder.Services.AddControllers();
 
-var app = builder.Build();
+builder.Services.AddDbContext<StoreContext>(opt =>
+{
+    opt.UseSqlServer(connectionString);
+});
 
-// Configure the HTTP request pipeline.
+var app = builder.Build();
 
 app.MapControllers();
 
